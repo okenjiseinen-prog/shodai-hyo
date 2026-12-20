@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>唱題表</title>
+<meta name="description" content="唱題の時間を記録する唱題表">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#114b3c">
+<meta name="apple-mobile-web-app-title" content="唱題表">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light;--bg:#ffffff;--ink:#10261f;--sub:#4b6259;--line:#cddad4;--soft:#edf4f0;--go:#114b3c;--goink:#ffffff;
+--field:#114b3c;--cell:#1c6350;--edge:#4d8b79;--hana:#f4e27a;--on:#ffffff;--onsub:#c3dcd3;--nav:calc(59px + env(safe-area-inset-bottom,0px));--min:"Shippori Mincho","Hiragino Mincho ProN",serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0a1713;--ink:#e9f2ee;--sub:#a3b8b0;--line:#2a4339;--soft:#13271f;--go:#f4e27a;--goink:#10261f;--field:#0f3d31}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0a1713;--ink:#e9f2ee;--sub:#a3b8b0;--line:#2a4339;--soft:#13271f;--go:#f4e27a;--goink:#10261f;--field:#0f3d31}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Zen Kaku Gothic New","Hiragino Sans",sans-serif;overflow-x:clip;padding-bottom:var(--nav)}
+h1,h2,p{margin:0}h2{font:700 21px/1.3 var(--min);margin-bottom:12px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{min-height:44px;border:1px solid var(--line);border-radius:8px;background:none;padding:8px 16px;cursor:pointer;touch-action:manipulation}
+button.go{background:var(--go);color:var(--goink);border-color:var(--go);font-weight:700}
+button:disabled{opacity:.35;cursor:default}
+:focus-visible{outline:3px solid var(--hana);outline-offset:2px;box-shadow:0 0 0 2px #10261f}
+input,select,textarea{font-size:16px;width:100%;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.in{max-width:640px;margin:auto;padding:22px 16px}.field{background:var(--field);color:var(--on)}
+.field button{border-color:var(--edge)}.row{display:flex;gap:10px;align-items:center}.row>.x{flex:1}.sub{color:var(--sub);font-size:14px}.field .sub{color:var(--onsub)}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<p id="bad" hidden style="padding:16px;background:#fff;color:#10261f">このブラウザでは唱題表を表示できませんでした。スマホを更新するか、SafariかChromeで開いてください。</p>
+<script>window.onerror=function(m){if(!window.ok){var b=document.getElementById("bad");b.hidden=false;b.appendChild(document.createTextNode("（"+m+"）"))}}</script>
+<style>
+.date{text-align:center}.date h1{font:700 24px/1.3 var(--min)}.date button{width:44px;padding:0;font-size:20px}
+#v-day .field{min-height:calc(100vh - var(--nav))}@supports (height:100dvh){#v-day .field{min-height:calc(100dvh - var(--nav))}}#v-day .in{padding:10px 16px 14px;display:grid;gap:10px}#v-day .date h1{font-size:20px}#v-day .sum{margin:0;align-items:center}#v-day .big{font-size:36px}#v-day .big small{font-size:17px}#v-day .sum .r{font-size:14px;line-height:1.4}
+.sum{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:16px 0 14px}
+.big{font:700 46px/1 var(--min);white-space:nowrap}.big small{font-size:20px}.sum .r{text-align:right;font-size:15px;line-height:1.5}
+#grid{display:grid;gap:5px}
+#grid button{min-height:44px;width:100%;padding:0;border:1px solid var(--edge);border-radius:4px;background:linear-gradient(to top,var(--hana) var(--f,0%),var(--cell) var(--f,0%));font-size:13px;line-height:1.2;color:var(--on);display:flex;align-items:flex-end;justify-content:center;padding-bottom:5px}
+#grid button.over{border-style:dashed;background:linear-gradient(to top,var(--hana) var(--f,0%),transparent var(--f,0%))}
+#grid button.full{color:#10261f}#grid button.goal{outline:2px solid var(--on);outline-offset:1px;font-weight:700}
+.hint{margin-top:12px}
+#timer .t{font:700 32px/1 var(--min);font-variant-numeric:tabular-nums}
+#timer .start{width:100%;min-height:52px;background:var(--hana);border-color:var(--hana);color:#10261f;font-weight:700;font-size:18px}
+#timer .end{background:var(--hana);border-color:var(--hana);color:#10261f;font-weight:700}
+.gon{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.gon button{min-height:48px;font-weight:700;padding:6px 8px}
+.gon button[aria-pressed=true]{background:#fff;color:#10261f;border-color:#fff}
+#dpray{display:flex;gap:12px;align-items:baseline;width:100%;text-align:start;background:var(--cell);border-color:var(--cell);padding:9px 12px;font-size:15px;line-height:1.55}
+#dpray b{flex:none;color:var(--hana)}#dpray span{flex:1;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;overflow-wrap:anywhere}
+#dpray i{font-style:normal}
+</style>
+<section id="v-day">
+ <div class="field"><div class="in">
+  <button id="dpray"><b>ご祈念</b><span></span></button>
+  <div class="row date"><button id="dprev" aria-label="前の日">‹</button><div class="x"><h1 id="dname"></h1></div><button id="dnext" aria-label="次の日">›</button></div>
+  <div class="sum"><p class="big" id="dmin"></p><p class="r" id="dinfo"></p></div>
+  <div id="grid"></div>
+  <p class="sub" id="dhint"></p>
+  <button id="dhow" hidden>ホーム画面への追加方法を見る</button>
+  <div id="timer"></div>
+  <div class="gon"><button id="am">朝の勤行</button><button id="pm">夕の勤行</button></div>
+ </div></div>
+</section>
+
+<style>
+#sheet{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:3px}
+#sheet i{min-height:20px;aspect-ratio:1;border:1px solid var(--edge);border-radius:2px;background:linear-gradient(to top,var(--c,var(--hana)) var(--f,0%),var(--cell) var(--f,0%))}
+#sheet i.t{--c:#fff}#sheet i.over{border-style:dashed}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
+.cal span{font-size:14px;color:var(--sub)}
+.cal button{position:relative;padding:5px 0;min-height:66px;border-radius:6px;font-size:15px;line-height:1.25;display:flex;flex-direction:column;align-items:center}
+.cal button.some{background:var(--soft)}.cal button.hit{background:#f4e27a;color:#10261f;border-color:#d8c44d}
+.cal button.now{outline:2px solid var(--go);outline-offset:-2px}.cal b{font-size:14px;font-weight:700}
+.cal em{font-style:normal;font-size:13px;margin-top:auto;min-height:17px}
+.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:22px}.nums p{border-top:2px solid var(--go);padding-top:8px;font-size:14px;line-height:1.4}.nums b{display:block;font:700 26px/1.2 var(--min)}
+</style>
+<section id="v-month" hidden>
+ <div class="field"><div class="in">
+  <div class="row date"><button id="mprev" aria-label="前の月">‹</button><div class="x"><h1 id="mname"></h1></div><button id="mnext" aria-label="次の月">›</button></div>
+  <div class="sum"><p class="big" id="mmin"></p><p class="r" id="minfo"></p></div>
+  <div id="sheet" role="img"></div>
+  <p class="sub hint" id="mhint"></p>
+ </div></div>
+ <div class="in"><h2>カレンダー</h2><div class="cal" id="cal"></div>
+  <p class="sub" style="margin-top:10px">黄色は1日の目標を達成した日です。日付を押すと、その日の記録を直せます。</p>
+  <div class="nums" id="nums"></div></div>
+</section>
+
+<style>
+#plist{list-style:none;margin:22px 0 0;padding:0}#plist li{border-top:1px solid var(--line);padding:14px 0}
+#plist p{white-space:pre-wrap;overflow-wrap:anywhere;font-size:17px}#plist .row{margin-top:8px;flex-wrap:wrap}#plist button{font-size:15px;padding:6px 14px}
+#plist .done button.go{background:#f4e27a;color:#10261f;border-color:#d8c44d}
+.set label{display:block;font-weight:700;margin:18px 0 6px}.set h2{margin-top:34px}
+#toast{position:fixed;left:16px;right:16px;bottom:calc(var(--nav) + 10px);max-width:608px;margin:auto;background:#10261f;color:#fff;border:1px solid #4d8b79;border-radius:8px;padding:6px 6px 6px 16px;display:flex;align-items:center;gap:8px;z-index:5}#toast span{flex:1}#toast button{border:0;color:#f4e27a;font-weight:700}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom,0px);z-index:4}
+#v-help [id]{scroll-margin-top:12px}nav button{flex:1;max-width:160px;min-height:58px;border:0;border-radius:0;border-top:4px solid transparent;font-weight:500;padding:4px}nav button[aria-current=page]{border-top-color:var(--go);font-weight:700}
+dialog{width:min(420px,calc(100% - 32px));border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);padding:22px}dialog::backdrop{background:#0009}
+.step{display:flex;align-items:center;justify-content:center;gap:16px;margin:18px 0}.step button{width:56px;min-height:56px;font-size:24px;padding:0}.step b{font:700 38px/1 var(--min);min-width:4.2em;text-align:center}
+dialog:not([open]){display:none}dialog.old{position:fixed;top:20%;left:0;right:0;margin:auto;z-index:9;box-shadow:0 0 0 100vmax #0009}
+dialog .row button{flex:1}
+</style>
+<section id="v-pray" hidden>
+ <div class="field"><div class="in"><h1 style="font:700 28px/1.3 var(--min)">ご祈念</h1><p class="sub">ご祈念していることを書きとめておけます。</p></div></div>
+ <div class="in"><label for="ptext" style="font-weight:700">新しく書く</label><textarea id="ptext" rows="3" style="margin:6px 0 10px"></textarea>
+ <button class="go" id="padd" style="width:100%">追加する</button><ul id="plist"></ul></div>
+</section>
+
+<section id="v-set" hidden>
+ <div class="field"><div class="in"><h1 style="font:700 28px/1.3 var(--min)">設定</h1></div></div>
+ <div class="in set">
+  <h2 style="margin-top:0">目標</h2>
+  <label for="s-dg" style="margin-top:0">1日の目標（分）</label><input id="s-dg" type="number" inputmode="numeric" min="5" max="1440" step="5">
+  <label for="s-mg">1か月の目標（時間）</label><input id="s-mg" type="number" inputmode="numeric" min="1" max="700">
+  <label for="s-u">1マスの時間</label><select id="s-u"><option value="5">5分</option><option value="10">10分</option><option value="15">15分</option><option value="30">30分</option></select>
+  <p class="sub" style="margin-top:10px">変更はすぐ反映されます。過去の日と月は、そのときの目標のまま残ります。</p>
+  <h2>記録の保存</h2><p id="where"></p>
+  <p class="sub" style="margin:6px 0 12px">機種変更などに備えて、控えを文字でコピーし、メモ帳などに貼っておけます。ご祈念のメモも含まれます。</p>
+  <button id="copy">控えをコピー</button>
+  <label for="s-back">控えから戻す</label><textarea id="s-back" rows="3" placeholder="コピーした控えを貼り付け"></textarea>
+  <button id="restore" style="margin-top:10px">今の記録に取り込む</button>
+ </div>
+</section>
+<style>
+.help h2{margin-top:36px}.help h3{font:700 18px/1.4 var(--min);margin:22px 0 8px}.help p+p{margin-top:8px}
+.help ol{margin:0;padding-left:1.6em}.help li{padding:5px 0 5px 4px}.help ol li::marker{font-weight:700}
+.help dl{margin:0}.help dt{font-weight:700;border-top:1px solid var(--line);padding-top:12px}.help dd{margin:2px 0 12px}
+.jump{display:flex;flex-wrap:wrap;gap:8px}.jump button{flex:1 1 auto;font-size:15px;padding:6px 10px}
+.osb{border:1px solid var(--line);border-radius:10px;padding:0 16px 16px;margin-top:14px}.osb h3{margin-top:14px;font-size:20px}.osb h4{margin:16px 0 4px;font-size:16px}
+.note{background:var(--soft);border-radius:8px;padding:12px 14px;margin-top:14px}
+</style>
+<section id="v-help" hidden>
+ <div class="field"><div class="in"><h1 style="font:700 28px/1.3 var(--min)">使い方</h1></div></div>
+ <div class="in help">
+  <div class="jump"><button data-to="h-add">ホーム画面に追加</button><button data-to="h-use">基本の使い方</button><button data-to="h-q">困ったとき</button></div>
+
+  <h2 id="h-add">ホーム画面に追加する</h2>
+  <p>スマホのホーム画面に唱題表のアイコンを置くと、普通のアプリのように1回押すだけで開けます。</p>
+  <p class="note"><b>記録を始める前に追加してください。</b>iPhoneでは、Safariで付けた記録はアイコンから開いた唱題表に引き継がれません。追加した後は、いつもアイコンから開いてください。</p>
+  <div id="h-os">
+  <div class="osb" id="h-ios"><h3>iPhoneの場合</h3>
+   <ol><li>この唱題表を<b>Safari</b>で開きます。</li>
+   <li>共有ボタン（四角から上向きの矢印が出た印）を押します。画面の下に見当たらないときは、右下の「…」を押してから「共有」を選びます。</li>
+   <li>「ホーム画面に追加」を押します。見当たらないときは、一覧を上に動かすか、「その他」を押すと出てきます。</li>
+   <li>「Webアプリとして開く」が出たら、オンにします。出ない機種では、そのまま進みます。</li>
+   <li>右上の「追加」を押します。</li>
+   <li>ホーム画面にできた「唱題表」のアイコンを押して開きます。</li></ol></div>
+  <div class="osb" id="h-and"><h3>Androidの場合</h3>
+   <ol><li>この唱題表を<b>Chrome</b>で開きます。</li>
+   <li>右上の「︙」（点が縦に3つ並んだ印）を押します。</li>
+   <li>「ホーム画面に追加」または「アプリをインストール」を押します。</li>
+   <li>「インストール」と「ショートカットを作成」が選べるときは、「インストール」を選びます。</li>
+   <li>確認が出たら「インストール」または「追加」を押します。</li>
+   <li>ホーム画面にできた「唱題表」のアイコンを押して開きます。見当たらないときは、アプリの一覧から探し、長押ししてホーム画面に動かします。</li></ol></div>
+  </div>
+  <p class="sub" style="margin-top:12px">機種やバージョンによって、ボタンの名前や場所が少し違うことがあります。LINEなどのアプリの中で開いているときは、メニューからSafariやChromeで開き直してください。</p>
+
+  <h2 id="h-use">基本の使い方</h2>
+  <dl>
+  <dt>目標を決める</dt><dd>「設定」で、1日の目標、1か月の目標、1マスの時間を決めます。</dd>
+  <dt>マス目で記録する</dt><dd>「記録」で、唱題した時間のところのマスを押すと、そこまで塗れます。最後に塗ったマスをもう一度押すと、1マス分消えます。</dd>
+  <dt>タイマーで記録する</dt><dd>「唱題を始める」を押し、終わったら「終了」を押します。時間を確かめて「記録する」を押すと、その日の分に加わります。途中で休むこともできます。画面を閉じても時間は進みます。</dd>
+  <dt>勤行を記録する</dt><dd>「朝の勤行」「夕の勤行」を押すと「済み」になります。もう一度押すと取り消せます。</dd>
+  <dt>ご祈念を書く</dt><dd>「ご祈念」で書いて追加すると、記録のページの一番上に出ます。「成就」を押したものは記録のページから外れ、「ご祈念」のページに残ります。</dd>
+  <dt>振り返る、前の日を直す</dt><dd>「今月」で、月の合計とカレンダーを見られます。黄色い日は1日の目標を達成した日です。日付を押すと、その日の記録を直せます。</dd>
+  </dl>
+
+  <h2 id="h-q">困ったとき</h2>
+  <dl>
+  <dt>記録はほかの人に見えますか</dt><dd>見えません。記録とご祈念は、お使いのスマホの中だけに保存されます。</dd>
+  <dt>機種変更をするとき</dt><dd>前のスマホで「設定」の「控えをコピー」を押し、自分あてのメールなどで新しいスマホに送ります。新しいスマホの「控えから戻す」に貼り付け、「今の記録に取り込む」を押します。控えにはご祈念の内容も入っています。</dd>
+  <dt>アイコンから開いたら記録がないとき</dt><dd>記録は、前に使っていたSafariなどに残っています。そちらで「控えをコピー」を押し、アイコンから開いた唱題表で「控えから戻す」に貼り付けてください。</dd>
+  <dt>記録が消えるのはどんなときですか</dt><dd>アイコンを削除したり、ブラウザのデータを消したりすると、記録も消えることがあります。ときどき控えを取っておくと安心です。</dd>
+  </dl>
+ </div>
+</section>
+</main>
+
+<div id="toast" role="status" hidden><span></span><button id="undo">元に戻す</button></div>
+<nav aria-label="画面"><button data-v="day">記録</button><button data-v="month">今月</button><button data-v="pray">ご祈念</button><button data-v="set">設定</button><button data-v="help">使い方</button></nav>
+
+<dialog id="tend" aria-labelledby="tt"><h2 id="tt">唱題おつかれさまでした</h2><p class="sub" id="tday"></p>
+ <div class="step"><button id="tm" aria-label="1分減らす">−</button><b id="tv"></b><button id="tp" aria-label="1分増やす">＋</button></div>
+ <button class="go" id="tsave" style="width:100%;margin-bottom:10px">記録する</button><div class="row"><button id="tback">唱題に戻る</button><button id="tdrop">記録しない</button></div></dialog>
+<dialog id="pedit" aria-labelledby="pt"><h2 id="pt">ご祈念を書き直す</h2><textarea id="petext" rows="4" aria-label="内容"></textarea><div class="row" style="margin-top:12px"><button id="pcancel">やめる</button><button class="go" id="psave">保存する</button></div></dialog>
+
+<script>
+var __defProp = Object.defineProperty;
+var __defProps = Object.defineProperties;
+var __getOwnPropDescs = Object.getOwnPropertyDescriptors;
+var __getOwnPropSymbols = Object.getOwnPropertySymbols;
+var __hasOwnProp = Object.prototype.hasOwnProperty;
+var __propIsEnum = Object.prototype.propertyIsEnumerable;
+var __defNormalProp = (obj, key, value) => key in obj ? __defProp(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;
+var __spreadValues = (a, b) => {
+  for (var prop in b || (b = {}))
+    if (__hasOwnProp.call(b, prop))
+      __defNormalProp(a, prop, b[prop]);
+  if (__getOwnPropSymbols)
+    for (var prop of __getOwnPropSymbols(b)) {
+      if (__propIsEnum.call(b, prop))
+        __defNormalProp(a, prop, b[prop]);
+    }
+  return a;
+};
+var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
+var __objRest = (source, exclude) => {
+  var target = {};
+  for (var prop in source)
+    if (__hasOwnProp.call(source, prop) && exclude.indexOf(prop) < 0)
+      target[prop] = source[prop];
+  if (source != null && __getOwnPropSymbols)
+    for (var prop of __getOwnPropSymbols(source)) {
+      if (exclude.indexOf(prop) < 0 && __propIsEnum.call(source, prop))
+        target[prop] = source[prop];
+    }
+  return target;
+};
+var _a, _b;
+{
+  let put2 = function(doc, key, val) {
+    var _a2;
+    S[doc] = __spreadProps(__spreadValues({}, S[doc]), { [key]: __spreadProps(__spreadValues({}, val), { t: Math.max(Date.now(), (((_a2 = rec(doc, key)) == null ? void 0 : _a2.t) || 0) + 1) }) });
+    keep();
+    render2();
+  }, merge2 = function(from) {
+    var _a2;
+    let ch = false;
+    for (const d in from) {
+      if (!/^(m\d{4}-\d\d|set|pr)$/.test(d)) continue;
+      for (const k in from[d]) {
+        const r = from[d][k];
+        if (okRec(r) && r.t > (((_a2 = rec(d, k)) == null ? void 0 : _a2.t) || 0)) {
+          S[d] = __spreadProps(__spreadValues({}, S[d]), { [k]: __spreadValues({}, r) });
+          ch = true;
+        }
+      }
+    }
+    return ch;
+  }, where2 = function() {
+    $("where").textContent = !localOk ? "この画面では記録を保存できません。プライベートブラウズを切るか、別のブラウザで開いてください。" : app ? "この端末だけに保存しています。ほかの人には見えません。" : "この端末のブラウザだけに保存しています。ほかの人には見えません。ブラウザのデータを消すと記録も消えるので、ホーム画面に追加して使うことをおすすめします。";
+  }, streak2 = function() {
+    let d = today(), n = 0;
+    if (!day(d).m) d = shift(d, -1);
+    while (day(d).m) {
+      n++;
+      d = shift(d, -1);
+    }
+    return n;
+  }, toast2 = function(msg, fn) {
+    $("toast").querySelector("span").textContent = msg;
+    undoFn = fn;
+    $("undo").hidden = !fn;
+    $("toast").hidden = false;
+    clearTimeout(tt);
+    tt = setTimeout(() => $("toast").hidden = true, 6e3);
+  }, render2 = function() {
+    var _a2, _b2, _c;
+    const f = (_a2 = document.activeElement) == null ? void 0 : _a2.id;
+    for (const v of ["day", "month", "pray", "set", "help"]) $("v-" + v).hidden = v !== view;
+    document.querySelectorAll("nav button").forEach((b) => b.dataset.v === view ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
+    ({ day: rDay2, month: rMonth2, pray: rPray2, set: rSet2, help() {
+    } })[view]();
+    if (f && ((_b2 = document.activeElement) == null ? void 0 : _b2.id) !== f) (_c = $(f)) == null ? void 0 : _c.focus({ preventScroll: true });
+  }, rDay2 = function() {
+    const d = toD(cur), r = day(cur), g = dgoal(cur), u = conf().u, now = cur === today();
+    $("dname").textContent = `${d.getMonth() + 1}月${d.getDate()}日（${W[d.getDay()]}）`;
+    $("dnext").disabled = cur >= today();
+    $("dmin").innerHTML = bigHm(r.m);
+    const n = streak2();
+    $("dinfo").innerHTML = (r.m >= g ? "<b>目標を達成しました</b>" : `目標${hm(g)}まであと${hm(g - r.m)}`) + (n ? `<br>連続${n}日` : "");
+    const c = { 5: 6, 10: 6, 15: 4, 30: 4 }[u], gi = Math.ceil(g / u), rows = Math.max(2, Math.ceil(gi / c), Math.ceil((r.m + u) / u / c));
+    $("grid").style.gridTemplateColumns = `repeat(${c},minmax(0,1fr))`;
+    $("grid").innerHTML = Array.from({ length: Math.min(rows * c, Math.ceil(1440 / u)) }, (_, i) => {
+      const f = Math.max(0, Math.min(1, (r.m - i * u) / u)), lab = i + 1 === gi ? "目標" : (i + 1) % c === 0 ? hm((i + 1) * u) : "";
+      return `<button id="c${i}" data-i="${i}" style="--f:${f * 100}%" class="${f >= 0.45 ? "full " : ""}${i >= gi ? "over " : ""}${i + 1 === gi ? "goal" : ""}" aria-label="${hm((i + 1) * u)}まで${f === 1 ? "（記録済み）" : ""}">${lab}</button>`;
+    }).join("");
+    $("dhint").textContent = `1マス${u}分。押したマスまで塗れます。目標は「設定」で変えられます。`;
+    $("dhint").hidden = !!rec("set", "s");
+    const how = !app && !rec("set", "s") && matchMedia("(pointer:coarse)").matches;
+    $("dhow").hidden = !how;
+    if (how) $("dhint").textContent = "記録を始める前に、ホーム画面に追加して、そのアイコンから開いてください。";
+    for (const [i, k] of [["am", "a"], ["pm", "p"]]) {
+      $(i).setAttribute("aria-pressed", !!r[k]);
+      $(i).textContent = (k === "a" ? "朝" : "夕") + "の勤行" + (r[k] ? " 済み" : "");
+    }
+    const pl = prays().filter(([, p]) => !p.ok);
+    $("dpray").querySelector("span").innerHTML = pl.map(([, p]) => `<i>${esc(p.x.replace(/\s+/g, " "))}</i>`).join("　／　") || "ここを押して書く";
+    $("timer").hidden = !now && !LS.get("shodai:timer") && !T;
+    rTimer2();
+  }, clock2 = function() {
+    const s = Math.floor(el() / 1e3), h = Math.floor(s / 3600);
+    return (h ? h + ":" : "") + pad(Math.floor(s / 60) % 60) + ":" + pad(s % 60);
+  }, rTimer2 = function() {
+    $("timer").innerHTML = T ? `<div class="row" style="flex-wrap:wrap"><div class="x t" id="clk">${clock2()}</div><button id="tpause">${T.s ? "休む" : "再開"}</button><button id="tstop" class="end">終了</button></div>` : '<button id="tstart" class="start">唱題を始める</button>';
+  }, rMonth2 = function() {
+    const a = toD(mon), y = a.getFullYear(), mo = a.getMonth(), n = new Date(y, mo + 1, 0).getDate(), t = today(), isNow = mon === t.slice(0, 7);
+    const ds = Array.from({ length: n }, (_, i) => mon + "-" + pad(i + 1)), sum = ds.reduce((s, d) => s + day(d).m, 0), g = mgoal(mon) * 60, tm = isNow ? day(t).m : 0;
+    $("mname").textContent = `${y}年${mo + 1}月`;
+    $("mnext").disabled = mon >= t.slice(0, 7);
+    $("mmin").innerHTML = bigHm(sum);
+    const left = n - Number(t.slice(8)) + (tm ? 0 : 1);
+    $("minfo").innerHTML = sum >= g ? `目標${hm(g)}<br><b>達成しました</b>` : `目標${hm(g)}まで<br>あと${hm(g - sum)}` + (isNow && left ? `<br>1日${hm(Math.ceil((g - sum) / left))}のペース` : "");
+    const u = g <= 1800 ? 10 : g <= 5400 ? 30 : 60, gi = Math.ceil(g / u), c = Math.max(Math.ceil(gi / 12), Math.ceil(sum / u / 12)) * 12;
+    $("sheet").innerHTML = Array.from({ length: c }, (_, i) => {
+      const f = Math.max(0, Math.min(1, (sum - i * u) / u));
+      return `<i style="--f:${f * 100}%" class="${tm && (i + 1) * u > sum - tm + 0.5 * u && f ? "t " : ""}${i >= gi ? "over" : ""}"></i>`;
+    }).join("");
+    $("sheet").setAttribute("aria-label", `目標${hm(g)}のうち${hm(sum)}`);
+    $("mhint").textContent = `1マス${hm(u)}、横1列で${hm(u * 12)}。` + (tm ? "白いマスは今日の分です。" : "");
+    $("cal").innerHTML = [...W].map((w) => `<span>${w}</span>`).join("") + "<i></i>".repeat(a.getDay()) + ds.map((d, i) => {
+      const r = day(d), q = (r.a ? "朝" : "") + (r.p ? "夕" : "");
+      return `<button data-d="${d}" id="k${i}" ${d > t ? "disabled" : ""} class="${r.m >= dgoal(d) ? "hit" : r.m ? "some" : ""} ${d === t ? "now" : ""}" aria-label="${mo + 1}月${i + 1}日 唱題${hm(r.m)}${q ? " 勤行" + q : ""}">${i + 1}<b>${r.m ? r.m < 60 ? r.m + "分" : Math.floor(r.m / 60) + ":" + pad(r.m % 60) : ""}</b><em>${q}</em></button>`;
+    }).join("");
+    const hit = ds.filter((d) => day(d).m >= dgoal(d)).length, am = ds.filter((d) => day(d).a).length, pm = ds.filter((d) => day(d).p).length;
+    $("nums").innerHTML = `<p><b>${hit}日</b>1日の目標を達成</p><p><b>${am}回</b>朝の勤行</p><p><b>${pm}回</b>夕の勤行</p>`;
+  }, rPray2 = function() {
+    const L = prays();
+    $("plist").innerHTML = L.map(([k, p]) => {
+      const d = /* @__PURE__ */ new Date(+p.c);
+      return `<li class="${p.ok ? "done" : ""}"><p>${esc(p.x)}</p><p class="sub" style="font-size:14px">${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日から${p.ok ? "、成就" : ""}</p><div class="row"><button data-a="ok" data-k="${esc(k)}" class="${p.ok ? "go" : ""}" aria-pressed="${!!p.ok}">成就${p.ok ? "しました" : ""}</button><button data-a="ed" data-k="${esc(k)}">書き直す</button><button data-a="del" data-k="${esc(k)}">削除</button></div></li>`;
+    }).join("") || '<li class="sub">まだ何も書かれていません。</li>';
+  }, rSet2 = function() {
+    const c = conf();
+    for (const [i, v] of [["s-dg", c.dg], ["s-mg", mgoal(today().slice(0, 7))], ["s-u", c.u]]) if (document.activeElement !== $(i)) $(i).value = v;
+    where2();
+  }, go2 = function(v) {
+    view = v;
+    render2();
+    scrollTo(0, 0);
+  };
+  var put = put2, merge = merge2, where = where2, streak = streak2, toast = toast2, render = render2, rDay = rDay2, clock = clock2, rTimer = rTimer2, rMonth = rMonth2, rPray = rPray2, rSet = rSet2, go = go2;
+  document.querySelectorAll("dialog").forEach((d) => {
+    if (!d.showModal) {
+      d.className = "old";
+      d.showModal = () => d.setAttribute("open", "");
+      d.close = () => d.removeAttribute("open");
+    }
+  });
+  const $ = (i) => document.getElementById(i), pad = (n) => String(n).padStart(2, "0");
+  const iso = (d) => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+  const toD = (s) => {
+    const [a, b, c] = s.split("-").map(Number);
+    return new Date(a, b - 1, c || 1);
+  };
+  const today = () => iso(/* @__PURE__ */ new Date()), shift = (s, n) => {
+    const d = toD(s);
+    d.setDate(d.getDate() + n);
+    return iso(d);
+  };
+  const W = "日月火水木金土", hm = (m) => {
+    const h = Math.floor(m / 60), r = m % 60;
+    return h ? h + "時間" + (r ? r + "分" : "") : r + "分";
+  };
+  const bigHm = (m) => {
+    const h = Math.floor(m / 60), r = m % 60;
+    return (h ? h + "<small>時間</small>" : "") + (r || !h ? r + "<small>分</small>" : "");
+  };
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";");
+  const LS = { get(k) {
+    try {
+      return JSON.parse(localStorage.getItem(k));
+    } catch (e) {
+      return null;
+    }
+  }, set(k, v) {
+    try {
+      localStorage.setItem(k, JSON.stringify(v));
+      return true;
+    } catch (e) {
+      return false;
+    }
+  } };
+  let uid = LS.get("shodai:last") || "", S = LS.get("shodai:" + uid) || {}, localOk = true;
+  const rec = (d, k) => {
+    var _a2;
+    return (_a2 = S[d]) == null ? void 0 : _a2[k];
+  };
+  const keep = () => {
+    localOk = LS.set("shodai:" + uid, S);
+  };
+  const okRec = (r) => r && typeof r === "object" && Number.isFinite(r.t);
+  const app = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+  const conf = () => __spreadValues({ dg: 30, mg: 15, u: 10, h: {} }, rec("set", "s"));
+  const mdoc = (s) => "m" + s.slice(0, 7);
+  const day = (s) => __spreadValues({ m: 0, a: 0, p: 0 }, rec(mdoc(s), s));
+  const dgoal = (s) => {
+    var _a2;
+    return ((_a2 = rec(mdoc(s), s)) == null ? void 0 : _a2.g) || conf().dg;
+  };
+  const mgoal = (m) => {
+    const c = conf(), k = Object.keys(c.h).sort();
+    if (!k.length) return c.mg;
+    return c.h[k.filter((x) => x <= m).pop() || k[0]];
+  };
+  const setDay = (s, v) => put2(mdoc(s), s, __spreadValues(__spreadProps(__spreadValues({}, day(s)), { g: s === today() ? conf().dg : dgoal(s) }), v));
+  const prays = () => Object.entries(S.pr || {}).filter(([, p]) => !p.del).sort((a, b) => (a[1].ok ? 1 : 0) - (b[1].ok ? 1 : 0) || b[1].c - a[1].c);
+  let view = "day", cur = today(), mon = today().slice(0, 7), seen = today(), edit = null, undoFn = null, tt = 0, tmin = 0;
+  let T = LS.get("shodai:timer"), lock = null;
+  const el = () => T ? T.acc + (T.s ? Date.now() - T.s : 0) : 0, saveT = () => {
+    if (T) LS.set("shodai:timer", T);
+    else try {
+      localStorage.removeItem("shodai:timer");
+    } catch (e) {
+    }
+  };
+  async function awake(on) {
+    try {
+      if (on && !lock) {
+        lock = await navigator.wakeLock.request("screen");
+        lock.addEventListener("release", () => lock = null);
+      } else if (!on) {
+        await (lock == null ? void 0 : lock.release());
+        lock = null;
+      }
+    } catch (e) {
+    }
+  }
+  setInterval(() => {
+    if (T && $("clk")) $("clk").textContent = clock2();
+    const n = today();
+    if (n !== seen) {
+      if (cur === seen) cur = n;
+      if (mon === seen.slice(0, 7)) mon = n.slice(0, 7);
+      seen = n;
+      if (view === "day" || view === "month") render2();
+    }
+  }, 500);
+  $("timer").onclick = (e) => {
+    const i = e.target.id;
+    if (i === "tstart") {
+      T = { s: Date.now(), acc: 0, d: today() };
+      awake(true);
+    } else if (i === "tpause") {
+      T = T.s ? __spreadProps(__spreadValues({}, T), { s: 0, acc: el() }) : __spreadProps(__spreadValues({}, T), { s: Date.now() });
+      awake(!!T.s);
+    } else if (i === "tstop") {
+      T = __spreadProps(__spreadValues({}, T), { s: 0, acc: el() });
+      awake(false);
+      tmin = Math.min(1440, Math.max(1, Math.round(T.acc / 6e4)));
+      const d = toD(T.d);
+      $("tday").textContent = `${d.getMonth() + 1}月${d.getDate()}日の記録に加えます。`;
+      rv();
+      $("tend").showModal();
+    } else return;
+    saveT();
+    rTimer2();
+  };
+  const rv = () => $("tv").textContent = hm(tmin);
+  $("tm").onclick = () => {
+    tmin = Math.max(1, tmin - 1);
+    rv();
+  };
+  $("tp").onclick = () => {
+    tmin = Math.min(1440, tmin + 1);
+    rv();
+  };
+  $("tback").onclick = () => {
+    $("tend").close();
+    T = __spreadProps(__spreadValues({}, T), { s: Date.now() });
+    saveT();
+    awake(true);
+    rTimer2();
+  };
+  $("tdrop").onclick = () => {
+    const o = T;
+    $("tend").close();
+    T = null;
+    saveT();
+    render2();
+    toast2("記録せずに終えました", () => {
+      T = o;
+      saveT();
+      render2();
+    });
+  };
+  $("tsave").onclick = () => {
+    const d = T.d, b = day(d).m;
+    $("tend").close();
+    T = null;
+    saveT();
+    cur = d;
+    setDay(d, { m: Math.min(1440, b + tmin) });
+    toast2(hm(tmin) + "を記録しました", () => setDay(d, { m: b }));
+  };
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden && (T == null ? void 0 : T.s)) awake(true);
+  });
+  $("grid").onclick = (e) => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    const i = +b.dataset.i, u = conf().u, d = cur, o = day(d).m, to = (i + 1) * u, m = o === to ? i * u : Math.min(1440, to);
+    setDay(d, { m });
+    if (Math.abs(m - o) > u || m < o) toast2(hm(o) + "から" + hm(m) + "に変えました", () => setDay(d, { m: o }));
+  };
+  $("am").onclick = () => setDay(cur, { a: day(cur).a ? 0 : 1 });
+  $("pm").onclick = () => setDay(cur, { p: day(cur).p ? 0 : 1 });
+  $("dprev").onclick = () => {
+    cur = shift(cur, -1);
+    render2();
+  };
+  $("dnext").onclick = () => {
+    if (cur < today()) cur = shift(cur, 1);
+    render2();
+  };
+  const mv = (n) => {
+    const d = toD(mon);
+    d.setMonth(d.getMonth() + n);
+    mon = iso(d).slice(0, 7);
+    render2();
+  };
+  $("mprev").onclick = () => mv(-1);
+  $("mnext").onclick = () => mv(1);
+  $("cal").onclick = (e) => {
+    const b = e.target.closest("button");
+    if (b) {
+      cur = b.dataset.d;
+      go2("day");
+    }
+  };
+  $("dpray").onclick = () => go2("pray");
+  $("padd").onclick = () => {
+    const x = $("ptext").value.trim();
+    if (!x) return $("ptext").focus();
+    $("ptext").value = "";
+    put2("pr", "p" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), { x, c: Date.now(), ok: 0 });
+  };
+  $("plist").onclick = (e) => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    const k = b.dataset.k, p = S.pr[k];
+    if (b.dataset.a === "ok") put2("pr", k, __spreadProps(__spreadValues({}, p), { ok: p.ok ? 0 : 1 }));
+    else if (b.dataset.a === "del") {
+      put2("pr", k, __spreadProps(__spreadValues({}, p), { del: 1 }));
+      toast2("削除しました", () => put2("pr", k, __spreadValues({}, p)));
+    } else {
+      edit = k;
+      $("petext").value = p.x;
+      $("pedit").showModal();
+    }
+  };
+  $("pcancel").onclick = () => $("pedit").close();
+  $("psave").onclick = () => {
+    const x = $("petext").value.trim();
+    if (!x) return;
+    $("pedit").close();
+    put2("pr", edit, __spreadProps(__spreadValues({}, S.pr[edit]), { x }));
+  };
+  const sset = (v) => {
+    const _a2 = conf(), { t } = _a2, c = __objRest(_a2, ["t"]);
+    put2("set", "s", __spreadValues(__spreadValues({}, c), v));
+  };
+  const num = (i, a, b) => {
+    const n = Math.round(+$(i).value);
+    return $(i).value && n >= a && n <= b ? n : null;
+  };
+  $("s-dg").onchange = () => {
+    const n = num("s-dg", 1, 1440);
+    if (n === null) {
+      toast2("1〜1440の数字を入れてください");
+      return rSet2();
+    }
+    sset({ dg: n });
+    if (rec(mdoc(today()), today())) setDay(today(), {});
+    toast2("1日の目標を" + hm(n) + "にしました");
+  };
+  $("s-mg").onchange = () => {
+    const n = num("s-mg", 1, 700);
+    if (n === null) {
+      toast2("1〜700の数字を入れてください");
+      return rSet2();
+    }
+    const c = conf(), h = __spreadValues({}, c.h), m = today().slice(0, 7);
+    if (!Object.keys(h).length) h["2000-01"] = c.mg;
+    h[m] = n;
+    sset({ mg: n, h });
+    toast2("1か月の目標を" + n + "時間にしました");
+  };
+  $("s-u").onchange = () => {
+    sset({ u: +$("s-u").value });
+    toast2("1マスを" + $("s-u").value + "分にしました");
+  };
+  $("copy").onclick = async () => {
+    const s = JSON.stringify({ shodai: 1, S });
+    try {
+      await navigator.clipboard.writeText(s);
+      toast2("控えをコピーしました");
+    } catch (e) {
+      $("s-back").value = s;
+      $("s-back").focus();
+      $("s-back").select();
+      toast2("下の欄の文字を選んでコピーしてください");
+    }
+  };
+  $("restore").onclick = () => {
+    try {
+      const o = JSON.parse($("s-back").value);
+      if (o.shodai !== 1 || !o.S) throw 0;
+      const ch = merge2(o.S);
+      keep();
+      $("s-back").value = "";
+      render2();
+      toast2(ch ? "控えを取り込みました" : "新しく取り込む記録はありませんでした");
+    } catch (e) {
+      toast2("控えを読み取れませんでした。全文を貼り付けてください");
+    }
+  };
+  $("undo").onclick = () => {
+    const f = undoFn;
+    $("toast").hidden = true;
+    undoFn = null;
+    f == null ? void 0 : f();
+  };
+  $("dhow").onclick = () => {
+    go2("help");
+    $("h-add").scrollIntoView();
+  };
+  document.querySelector(".jump").onclick = (e) => {
+    const t = e.target.dataset.to;
+    if (t) $(t).scrollIntoView();
+  };
+  if (/Android/.test(navigator.userAgent)) $("h-os").prepend($("h-and"));
+  document.querySelector("nav").onclick = (e) => {
+    var _a2;
+    const v = (_a2 = e.target.closest("button")) == null ? void 0 : _a2.dataset.v;
+    if (!v) return;
+    if (v === "day") cur = today();
+    if (v === "month") mon = today().slice(0, 7);
+    go2(v);
+  };
+  render2();
+  addEventListener("storage", (e) => {
+    if (e.key === "shodai:" + uid) {
+      merge2(LS.get(e.key) || {});
+      render2();
+    }
+  });
+  (_b = (_a = navigator.storage) == null ? void 0 : _a.persist) == null ? void 0 : _b.call(_a).catch(() => {
+  });
+  if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {
+  });
+}
+</script>
+<script>window.ok=!!document.getElementById("grid").firstChild</script>
+</body>
+</html>
