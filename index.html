@@ -132,6 +132,8 @@ dialog .row button{flex:1}
 .help dl{margin:0}.help dt{font-weight:700;border-top:1px solid var(--line);padding-top:12px}.help dd{margin:2px 0 12px}
 .jump{display:flex;flex-wrap:wrap;gap:8px}.jump button{flex:1 1 auto;font-size:15px;padding:6px 10px}
 .osb{border:1px solid var(--line);border-radius:10px;padding:0 16px 16px;margin-top:14px}.osb h3{margin-top:14px;font-size:20px}.osb h4{margin:16px 0 4px;font-size:16px}
+.pick{list-style:none;margin:8px 0 0;padding:0}.pick li{display:flex;gap:12px;align-items:flex-start;border-top:1px solid var(--line);padding:10px 0}
+.pick svg{flex:none;width:36px;height:36px;padding:7px;border-radius:8px;background:var(--soft);fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .note{background:var(--soft);border-radius:8px;padding:12px 14px;margin-top:14px}
 </style>
 <section id="v-help" hidden>
@@ -145,8 +147,11 @@ dialog .row button{flex:1}
   <div id="h-os">
   <div class="osb" id="h-ios"><h3>iPhoneの場合</h3>
    <ol><li>この唱題表を<b>Safari</b>で開きます。</li>
-   <li>共有ボタン（四角から上向きの矢印が出た印）を押します。画面の下に見当たらないときは、右下の「…」を押してから「共有」を選びます。</li>
-   <li>「ホーム画面に追加」を押します。見当たらないときは、一覧を上に動かすか、「その他」を押すと出てきます。</li>
+   <li>「共有」を開きます。画面の下のアドレス欄のまわりを見て、当てはまるものを押してください。
+    <ul class="pick"><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h12"/></svg><span><b>3本線の印</b>がアドレス欄の左にある：3本線を押し、「共有」を押します。</span></li>
+    <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg><span><b>点が3つの印</b>がアドレス欄の横にある：点を押し、「共有」を押します。</span></li>
+    <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M7 10H5v11h14V10h-2"/></svg><span><b>四角から矢印が出た印</b>がある：そのまま押します。</span></li></ul></li>
+   <li>一覧を下へたどり、「ホーム画面に追加」を押します。見当たらないときは、「その他」や「表示を増やす」を押すと出てきます。</li>
    <li>「Webアプリとして開く」が出たら、オンにします。出ない機種では、そのまま進みます。</li>
    <li>右上の「追加」を押します。</li>
    <li>ホーム画面にできた「唱題表」のアイコンを押して開きます。</li></ol></div>
